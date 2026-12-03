@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5145e5"><meta name="description" content="Smart Mess Manager">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<title>Smart Mess Manager</title>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-mark">S</div><h1>Smart Mess Manager</h1>
+    <p data-i18n="loginSubtitle">আপনার মেসের হিসাব, এক জায়গায়</p>
+    <label data-i18n="email">ইমেইল</label><input id="email" type="email" placeholder="admin@example.com">
+    <label data-i18n="password">পাসওয়ার্ড</label><input id="password" type="password" placeholder="••••••••">
+    <button id="loginBtn" class="primary full" data-i18n="login">লগইন</button>
+    <p id="loginMsg" class="muted small">প্রথমে Supabase-এ অ্যাডমিন অ্যাকাউন্ট তৈরি করুন।</p>
+  </div>
+</div>
+<div id="appView" class="app hidden">
+  <header class="topbar">
+    <div><div class="brand">Smart Mess Manager</div><div class="muted small" id="currentMonth"></div></div>
+    <div class="top-actions"><button id="langBtn" class="ghost">EN</button><button id="logoutBtn" class="ghost" data-i18n="logout">লগআউট</button></div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard" data-i18n="dashboard">ড্যাশবোর্ড</button>
+    <button class="tab" data-tab="members" data-i18n="members">সদস্য</button>
+    <button class="tab" data-tab="meals" data-i18n="meals">মিল</button>
+    <button class="tab" data-tab="market" data-i18n="market">বাজার</button>
+    <button class="tab" data-tab="expenses" data-i18n="expenses">খরচ</button>
+    <button class="tab" data-tab="reports" data-i18n="reports">রিপোর্ট</button>
+    <button class="tab" data-tab="admins" data-i18n="admins">অ্যাডমিন</button>
+  </nav>
+  <main>
+    <section id="dashboard" class="page active">
+      <div class="welcome"><div><h2 data-i18n="overview">মেসের সারসংক্ষেপ</h2><p class="muted" data-i18n="overviewSub">চলতি মাসের আর্থিক অবস্থা</p></div><input type="month" id="monthPick"></div>
+      <div class="stats">
+        <article class="stat green"><span data-i18n="cash">হাতে আছে</span><strong id="cashTotal">৳ ০</strong></article>
+        <article class="stat"><span data-i18n="depositTotal">মোট জমা</span><strong id="depositTotal">৳ ০</strong></article>
+        <article class="stat orange"><span data-i18n="expenseTotal">মোট খরচ</span><strong id="expenseTotal">৳ ০</strong></article>
+        <article class="stat purple"><span data-i18n="mealRate">মিল রেট</span><strong id="mealRate">৳ ০</strong></article>
+      </div>
+      <div class="panel"><div class="panel-head"><h3 data-i18n="quick">দ্রুত হিসাব</h3></div><div class="quick-grid">
+        <button class="quick" data-go="members">＋ <span data-i18n="addMember">সদস্য যোগ</span></button>
+        <button class="quick" data-go="meals">＋ <span data-i18n="saveMeals">মিল এন্ট্রি</span></button>
+        <button class="quick" data-go="market">＋ <span data-i18n="marketList">বাজার তালিকা</span></button>
+        <button class="quick" data-go="expenses">＋ <span data-i18n="addExpense">খরচ যোগ</span></button>
+      </div></div>
+      <div class="panel"><h3 data-i18n="memberBalance">সদস্যভিত্তিক হিসাব</h3><div id="dashBalances" class="table-wrap"></div></div>
+    </section>
+    <section id="members" class="page">
+      <div class="panel"><h2 data-i18n="manageMembers">সদস্য ব্যবস্থাপনা</h2>
+        <form id="memberForm" class="form-row"><input id="memberName" required placeholder="সদস্যের নাম"><input id="memberPhone" placeholder="মোবাইল (ঐচ্ছিক)"><button class="primary" data-i18n="add">যোগ করুন</button></form>
+        <div id="membersList"></div>
+      </div>
+      <div class="panel"><h3 data-i18n="depositEntry">টাকা জমা</h3><form id="depositForm" class="form-row"><select id="depositMember" required></select><input id="depositAmount" type="number" min="1" step=".01" required placeholder="টাকার পরিমাণ"><input id="depositDate" type="date" required><input id="depositNote" placeholder="বিবরণ (ঐচ্ছিক)"><button class="primary" data-i18n="addDeposit">জমা যোগ</button></form></div>
+      <div class="panel"><h3 data-i18n="depositHistory">জমার ইতিহাস</h3><div id="depositList"></div></div>
+    </section>
+    <section id="meals" class="page">
+      <div class="panel"><div class="panel-head"><h2 data-i18n="dailyMeals">দৈনিক মিল এন্ট্রি</h2><input type="date" id="mealDate"></div>
+        <form id="mealForm"><div id="mealInputs" class="meal-grid"></div><button class="primary full" data-i18n="saveMeals">আজকের মিল সংরক্ষণ</button></form>
+      </div>
+    </section>
+    <section id="market" class="page">
+      <div class="panel"><h2 data-i18n="marketList">বাজারের তালিকা</h2><p class="muted" data-i18n="marketHint">কী কী কিনতে হবে, পরিমাণ ও আনুমানিক দাম লিখুন।</p>
+        <form id="marketForm" class="form-row"><input id="marketItem" required placeholder="পণ্যের নাম (চাল, ডাল...)"><input id="marketQty" placeholder="পরিমাণ"><input id="marketBudget" type="number" min="0" placeholder="আনুমানিক টাকা"><input id="marketDate" type="date"><button class="primary" data-i18n="addToList">তালিকায় যোগ</button></form><div id="marketListItems"></div>
+      </div>
+    </section>
+    <section id="expenses" class="page">
+      <div class="panel"><h2 data-i18n="addExpense">খরচ যোগ করুন</h2>
+        <form id="expenseForm" class="stack"><div class="form-row"><input id="expenseDate" type="date" required><select id="expenseCategory"><option value="বাজার">বাজার / Market</option><option value="অন্যান্য">অন্যান্য / Other</option><option value="বিল">বিল / Bills</option><option value="পরিবহন">পরিবহন / Transport</option></select></div>
+        <input id="expenseDesc" required placeholder="বিবরণ (যেমন: চাল, তেল, গ্যাস)"><div class="form-row"><input id="expenseAmount" type="number" min="1" step=".01" required placeholder="টাকার পরিমাণ"><button class="primary" data-i18n="saveExpense">খরচ সংরক্ষণ</button></div></form>
+      </div><div class="panel"><h3 data-i18n="expenseHistory">খরচের ইতিহাস</h3><div id="expenseList"></div></div>
+    </section>
+    <section id="reports" class="page">
+      <div class="welcome"><div><h2 data-i18n="monthlyReport">মাসিক রিপোর্ট</h2><p class="muted" data-i18n="reportHint">সদস্যভিত্তিক মিল, বিল ও পাওনা</p></div><button id="pdfBtn" class="primary">⇩ PDF</button></div>
+      <div id="reportSummary" class="stats"></div><div class="panel"><div id="reportTable" class="table-wrap"></div></div>
+    </section>
+    <section id="admins" class="page">
+      <div class="panel"><h2 data-i18n="adminManagement">অ্যাডমিন ব্যবস্থাপনা</h2><p class="muted" data-i18n="adminInfo">একাধিক অ্যাডমিন চালু করতে Supabase Auth-এ ইউজার তৈরি করে SQL নির্দেশনা অনুযায়ী admin role দিন।</p><div id="adminEmail"></div><div class="notice">নিরাপত্তার জন্য অ্যাডমিনের অনুমতি ডাটাবেজের RLS দিয়ে নিয়ন্ত্রিত।</div></div>
+    </section>
+  </main>
+  <footer>Smart Mess Manager · <span data-i18n="footer">আপনার মেস, আপনার হিসাব</span></footer>
+</div>
+<div id="toast" class="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+</body></html>
