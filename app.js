@@ -66,7 +66,7 @@ function renderMembers(){
 
        <button class="danger"
          onclick="deleteRow('deposits','${d.id}')">
-         ${tr("Remove","Remove")}
+         ${tr("বাদ","Remove")}
        </button>
      </div>
    </div>
