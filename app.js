@@ -26,7 +26,56 @@ function memberRows(){const t=totals();return members.map(m=>{let mc=meals.filte
 function renderAll(){renderDashboard();renderMembers();renderMealForm();renderMarket();renderExpenses();renderReport()}
 function renderDashboard(){let t=totals();$("cashTotal").textContent=money(t.cash);$("depositTotal").textContent=money(t.dep);$("expenseTotal").textContent=money(t.cost);$("mealRate").textContent=money(t.rate);$("dashBalances").innerHTML=table(memberRows())}
 function table(rows){if(!rows.length)return `<p class="muted">${tr("এখনো কোনো তথ্য নেই","No records yet")}</p>`;return `<table><thead><tr><th>${tr("সদস্য","Member")}</th><th>${tr("মিল","Meals")}</th><th>${tr("জমা","Deposit")}</th><th>${tr("বিল","Bill")}</th><th>${tr("পাওনা / ফেরত","Balance")}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.mc}</td><td>${money(r.d)}</td><td>${money(r.bill)}</td><td class="${r.balance>=0?'positive':'negative'}">${r.balance>=0?tr("ফেরত","Get")+": ":"Due: "}${money(Math.abs(r.balance))}</td></tr>`).join("")}</tbody></table>`}
-function renderMembers(){$("membersList").innerHTML=members.map(m=>`<div class="list-row"><div><b>${esc(m.name)}</b><span class="sub">${esc(m.phone||"")}</span></div><button class="danger" onclick="removeMember('${m.id}')">${tr("বাদ","Remove")}</button></div>`).join("")||`<p class="muted">${tr("সদস্য যোগ করুন","Add your first member")}</p>`;let opts=members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("");$("depositMember").innerHTML=opts}
+
+function renderMembers(){
+
+ // Member list
+ $("membersList").innerHTML=members.map(m=>`
+ <div class="list-row">
+   <div>
+     <b>${esc(m.name)}</b>
+     <span class="sub">${esc(m.phone||"")}</span>
+   </div>
+   <button class="danger" onclick="removeMember('${m.id}')">
+     ${tr("বাদ","Remove")}
+   </button>
+ </div>
+ `).join("")||`<p class="muted">${tr("সদস্য যোগ করুন","Add your first member")}</p>`;
+
+ // Deposit member dropdown
+ let opts=members.map(m=>
+   `<option value="${m.id}">${esc(m.name)}</option>`
+ ).join("");
+
+ $("depositMember").innerHTML=opts;
+
+ // Deposit history with Remove button
+ $("depositList").innerHTML=deposits.map(d=>{
+
+   let m=members.find(x=>x.id===d.member_id);
+
+   return `
+   <div class="list-row">
+     <div>
+       <b>${esc(m?.name||"Unknown")}</b>
+       <span class="sub">${d.entry_date} · ${esc(d.note||"")}</span>
+     </div>
+
+     <div>
+       <b class="positive">+${money(d.amount)}</b>
+
+       <button class="danger"
+         onclick="deleteRow('deposits','${d.id}')">
+         ${tr("Remove","Remove")}
+       </button>
+     </div>
+   </div>
+   `;
+
+ }).join("")||`<p class="muted">${tr("কোনো জমা নেই","No deposits yet")}</p>`;
+
+}
+
 function renderMealForm(){let vals=new Map(meals.filter(x=>x.meal_date===$("mealDate").value).map(x=>[x.member_id,x.count]));$("mealInputs").innerHTML=members.map(m=>`<label class="meal-item"><b>${esc(m.name)}</b><input type="number" min="0" step=".5" name="${m.id}" value="${vals.get(m.id)??0}"></label>`).join("")||`<p class="muted">${tr("আগে সদস্য যোগ করুন","Add members first")}</p>`}
 function renderMarket(){$("marketListItems").innerHTML=marketItems.map(x=>`<div class="list-row"><div><b>${esc(x.item_name)}</b><span class="sub">${esc(x.quantity||"")} · ${money(x.estimated_amount)}</span></div><button class="danger" onclick="deleteRow('market_items','${x.id}')">×</button></div>`).join("")||`<p class="muted">${tr("বাজারের তালিকা খালি","Market list is empty")}</p>`}
 function renderExpenses(){$("expenseList").innerHTML=expenses.map(x=>`<div class="list-row"><div><b>${esc(x.description)}</b><span class="sub">${x.entry_date} · ${esc(x.category)}</span></div><div><b class="negative">-${money(x.amount)}</b> <button class="danger" onclick="deleteRow('expenses','${x.id}')">×</button></div></div>`).join("")||`<p class="muted">${tr("কোনো খরচ নেই","No expenses")}</p>`}
