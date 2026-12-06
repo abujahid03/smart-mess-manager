@@ -130,8 +130,8 @@ function renderMembers(){
  <b class="positive">+${money(d.amount)}</b>
  <button type="button" class="danger"
  onclick="deleteRow('deposits','${d.id}')">
- Remove
- </button>
+ ${tr("বাদ","Remove")}
+</button>
  </div>
  </div>`;
  }).join("")||`<p class="muted">${tr("কোনো জমা নেই","No deposits yet")}</p>`;
