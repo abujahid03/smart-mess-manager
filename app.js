@@ -100,9 +100,6 @@ if(db){db.auth.getSession().then(({data})=>{if(data.session){user=data.session.u
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
-
-function renderMembers(){
- 
 function renderMembers(){
 
  $("membersList").innerHTML=members.map(m=>
