@@ -102,7 +102,41 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigat
 
 
 function renderMembers(){
- $("membersList").innerHTML=members.map(m=>`<div class="list-row"><div><b>${esc(m.name)}</b><span class="sub">${esc(m.phone||"")}</span></div><button class="danger" onclick="removeMember('${m.id}')">${tr("বাদ","Remove")}</button></div>`).join("")||`<p class="muted">${tr("সদস্য যোগ করুন","Add your first member")}</p>`;
- $("depositMember").innerHTML=members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("");
- $("depositList").innerHTML=deposits.map(d=>{let m=members.find(x=>x.id===d.member_id);return `<div class="list-row"><div><b>${esc(m?.name||"Unknown")}</b><span class="sub">${d.entry_date} · ${esc(d.note||"")}</span></div><b class="positive">+${money(d.amount)}</b></div>`}).join("")||`<p class="muted">${tr("কোনো জমা নেই","No deposits yet")}</p>`;
+ 
+function renderMembers(){
+
+ $("membersList").innerHTML=members.map(m=>
+ `<div class="list-row">
+ <div>
+ <b>${esc(m.name)}</b>
+ <span class="sub">${esc(m.phone||"")}</span>
+ </div>
+ <button class="danger" onclick="removeMember('${m.id}')">
+ ${tr("বাদ","Remove")}
+ </button>
+ </div>`
+ ).join("")||`<p class="muted">${tr("সদস্য যোগ করুন","Add your first member")}</p>`;
+
+ $("depositMember").innerHTML=members.map(m=>
+ `<option value="${m.id}">${esc(m.name)}</option>`
+ ).join("");
+
+ $("depositList").innerHTML=deposits.map(d=>{
+ let m=members.find(x=>x.id===d.member_id);
+
+ return `<div class="list-row">
+ <div>
+ <b>${esc(m?.name||"Unknown")}</b>
+ <span class="sub">${d.entry_date} · ${esc(d.note||"")}</span>
+ </div>
+ <div style="display:flex;align-items:center;gap:10px">
+ <b class="positive">+${money(d.amount)}</b>
+ <button type="button" class="danger"
+ onclick="deleteRow('deposits','${d.id}')">
+ Remove
+ </button>
+ </div>
+ </div>`;
+ }).join("")||`<p class="muted">${tr("কোনো জমা নেই","No deposits yet")}</p>`;
+
 }
